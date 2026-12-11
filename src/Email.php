@@ -168,12 +168,17 @@ class Email extends \booosta\base\Module
 
     if($this->backend == 'smtp'):
       $mailer->isSMTP();
-      $mailer->AuthType = 'LOGIN';
+      $mailer->SMTPAutoTLS = false;
       $mailer->Host = trim($this->smtp_params['host']) ?? 'localhost';
       $mailer->SMTPAuth = $this->smtp_params['auth'] ?? false;
-      $mailer->Username = trim($this->smtp_params['username']);
-      $mailer->Password = $this->smtp_params['password'];
       $mailer->Port = $this->smtp_params['port'] ?? 25;
+      $mailer->SMTPDebug = \PHPMailer\PHPMailer\SMTP::DEBUG_OFF;  // DEBUG_CONNECTION
+
+      if($this->smtp_params['auth']):
+        $mailer->AuthType = 'LOGIN';
+        $mailer->Username = $this->smtp_params['username'];
+        $mailer->Password = $this->smtp_params['password'];
+      endif;
 
       if($this->smtp_params['starttls']) $mailer->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
 
